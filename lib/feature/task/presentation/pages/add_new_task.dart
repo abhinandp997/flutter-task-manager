@@ -1,0 +1,165 @@
+import 'dart:io';
+import 'package:firebase_flutter/core/utils/show_snack_bar.dart';
+import 'package:firebase_flutter/core/utils/utils.dart';
+import 'package:firebase_flutter/feature/task/presentation/bloc/task_bloc.dart';
+import 'package:flex_color_picker/flex_color_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
+
+class AddNewTask extends StatefulWidget {
+  const AddNewTask({super.key});
+
+  @override
+  State<AddNewTask> createState() => _AddNewTaskState();
+}
+
+class _AddNewTaskState extends State<AddNewTask> {
+  final titleController = TextEditingController();
+  final descriptionController = TextEditingController();
+  DateTime selectedDate = DateTime.now();
+  Color _selectedColor = Colors.blue;
+  File? file;
+
+  @override
+  void dispose() {
+    titleController.dispose();
+    descriptionController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<TaskBloc, TaskState>(
+      listener: (context, state) {
+        if (state is TaskFailure) {
+          showSnackBar(context, state.error);
+        }
+
+        if (state is TaskUploadSuccess) {
+          Navigator.pop(context);
+        }
+      },
+      builder: (context, state) {
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('Add New Task'),
+            actions: [
+              GestureDetector(
+                onTap: () async {
+                  final selDate = await showDatePicker(
+                    context: context,
+                    firstDate: DateTime.now(),
+                    lastDate: DateTime.now().add(const Duration(days: 90)),
+                  );
+                  if (selDate != null) {
+                    setState(() {
+                      selectedDate = selDate;
+                    });
+                  }
+                },
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Text(DateFormat('d-MM-y').format(selectedDate)),
+                ),
+              ),
+            ],
+          ),
+          body: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(20.0),
+              child: Column(
+                children: [
+                  // UNCOMMENT THIS in Firebase Storage section!
+
+                  // GestureDetector(
+                  //   onTap: () async {
+                  //     final image = await selectImage();
+                  //     setState(() {
+                  //       file = image;
+                  //     });
+                  //   },
+                  //   child: DottedBorder(
+                  //     borderType: BorderType.RRect,
+                  //     radius: const Radius.circular(10),
+                  //     dashPattern: const [10, 4],
+                  //     strokeCap: StrokeCap.round,
+                  //     child: Container(
+                  //       width: double.infinity,
+                  //       height: 150,
+                  //       decoration: BoxDecoration(
+                  //         borderRadius: BorderRadius.circular(10),
+                  //       ),
+                  //       child: file != null
+                  //           ? Image.file(file!)
+                  //           : const Center(
+                  //               child: Icon(
+                  //                 Icons.camera_alt_outlined,
+                  //                 size: 40,
+                  //               ),
+                  //             ),
+                  //     ),
+                  //   ),
+                  // ),
+                  const SizedBox(height: 10),
+                  TextFormField(
+                    controller: titleController,
+                    decoration: const InputDecoration(hintText: 'Title'),
+                  ),
+                  const SizedBox(height: 10),
+                  TextFormField(
+                    controller: descriptionController,
+                    decoration: const InputDecoration(hintText: 'Description'),
+                    maxLines: 3,
+                  ),
+                  const SizedBox(height: 10),
+                  ColorPicker(
+                    pickersEnabled: const {ColorPickerType.wheel: true},
+                    color: Colors.blue,
+                    onColorChanged: (Color color) {
+                      setState(() {
+                        _selectedColor = color;
+                      });
+                    },
+                    heading: const Text('Select color'),
+                    subheading: const Text('Select a different shade'),
+                  ),
+                  const SizedBox(height: 10),
+                  ElevatedButton(
+                    onPressed: state is TaskLoading
+                        ? null
+                        : () {
+                            if (titleController.text.trim().isEmpty ||
+                                descriptionController.text.trim().isEmpty) {
+                              showSnackBar(
+                                context,
+                                "Please fill the empty fields!",
+                              );
+                              return;
+                            }
+
+                            context.read<TaskBloc>().add(
+                              TaskUpload(
+                                titleController.text.trim(),
+                                descriptionController.text.trim(),
+                                rgbToHex(_selectedColor),
+                                selectedDate,
+                              ),
+                            );
+                          },
+                    child: state is TaskLoading
+                        ? const CircularProgressIndicator()
+                        : const Text(
+                            'SUBMIT',
+                            style: TextStyle(fontSize: 16, color: Colors.white),
+                          ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
