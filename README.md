@@ -1,17 +1,20 @@
-# firebase_flutter
+# Flutter Task Manager App
 
-A new Flutter project.
+A simple task management app built using Flutter and Firebase.
 
-## Getting Started
+## Features
+- User authentication (Firebase Auth)
+- Add / edit / delete tasks
+- Real-time sync with Firestore
+- Offline support
 
-This project is a starting point for a Flutter application.
+## Tech Stack
+- Flutter
+- Firebase
+- Cloud Firestore
+- Provider / BLoC (if used)
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Setup
+```bash
+flutter pub get
+flutter run
